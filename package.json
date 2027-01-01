@@ -1,6 +1,6 @@
 {
   "name": "@buxinge/liuyao",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "六爻纳甲排盘引擎（《增删卜易》《古筮真诠》理法依据）",
   "type": "module",
   "main": "dist/index.js",
@@ -11,7 +11,8 @@
   ],
   "scripts": {
     "build": "esbuild src/index.ts --bundle --platform=node --format=esm --outfile=dist/index.js",
-    "test": "npm run build && node --test tests/*.test.mjs"
+    "test": "npm run build && node --test tests/*.test.mjs",
+    "typecheck": "tsc --noEmit"
   },
   "engines": {
     "node": ">=18"

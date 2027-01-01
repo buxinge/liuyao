@@ -51,7 +51,7 @@ const PALACES = palaceMap();
 const SPIRITS = ["青龙", "朱雀", "勾陈", "螣蛇", "白虎", "玄武"];
 const SPIRIT_START: Record<string, number> = { 甲: 0, 乙: 0, 丙: 1, 丁: 1, 戊: 2, 己: 3, 庚: 4, 辛: 4, 壬: 5, 癸: 5 };
 const SIX_CLASH = new Set(["乾为天","坤为地","震为雷","巽为风","坎为水","离为火","艮为山","兑为泽","天雷无妄","雷天大壮"]);
-const SIX_COMBINE = new Set(["天地否","地天泰","水火既济","火水未济","泽水困","水泽节","山火贲","火山旅"]);
+const SIX_COMBINE = new Set(["天地否","地天泰","雷地豫","地雷复","泽水困","水泽节","山火贲","火山旅"]);
 
 function hexInfo(bits: string) {
   const h = (hexagrams as any[]).find(x => x.bits === bits);
@@ -86,11 +86,11 @@ export function calculateLiuyaoChart(input: LiuyaoInput) {
   if (!Array.isArray(lines) || lines.length !== 6 || lines.some(v => ![6,7,8,9].includes(v)))
     throw Error("lines 须为初爻到上爻 6 个值（6老阴 7少阳 8少阴 9老阳）");
   const dt = input.datetime ? new Date(input.datetime) : new Date();
-  const bj = new Date(dt.getTime() + (dt.getTimezoneOffset() + 480) * 60000);
-  const solar = Solar.fromYmdHms(bj.getFullYear(), bj.getMonth() + 1, bj.getDate(), bj.getHours(), bj.getMinutes(), 0);
+  const bjUtc = new Date(dt.getTime() + 8 * 3600_000);
+  const solar = Solar.fromYmdHms(bjUtc.getUTCFullYear(), bjUtc.getUTCMonth() + 1, bjUtc.getUTCDate(), bjUtc.getUTCHours(), bjUtc.getUTCMinutes(), 0);
   const lunar = solar.getLunar(); const ec = lunar.getEightChar(); ec.setSect(1);
   const dayGanzhi = ec.getDay(), monthGanzhi = ec.getMonth();
-  const xunKong = lunar.getDayXunKong ? lunar.getDayXunKong() : "";
+  const xunKong = ec.getDayXunKong ? ec.getDayXunKong() : "";
   const baseBits = lines.map(v => (v % 2 === 1 ? "1" : "0")).join("");
   const changedBits = lines.map(v => (v === 6 ? "1" : v === 9 ? "0" : v % 2 === 1 ? "1" : "0")).join("");
   const base = hexInfo(baseBits), changed = hexInfo(changedBits);
@@ -102,7 +102,7 @@ export function calculateLiuyaoChart(input: LiuyaoInput) {
   const pureNajia = najiaLines(pureBits + pureBits, base.palaceElement);
   const spiritStart = SPIRIT_START[dayGanzhi[0]];
   return {
-    calendar: { datetimeBeijing: bj.toISOString().slice(0, 16), yearGanzhi: ec.getYear(), monthGanzhi, dayGanzhi, hourGanzhi: ec.getTime(),
+    calendar: { datetimeBeijing: bjUtc.toISOString().slice(0, 16), yearGanzhi: ec.getYear(), monthGanzhi, dayGanzhi, hourGanzhi: ec.getTime(),
       monthBranch: monthGanzhi[1], dayBranch: dayGanzhi[1], xunKong: xunKong.split("") },
     baseHexagram: base, changedHexagram: changed,
     movingLines: lines.map((v, i) => (v === 6 || v === 9 ? i + 1 : 0)).filter(Boolean),
